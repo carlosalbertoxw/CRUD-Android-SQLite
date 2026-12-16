@@ -74,6 +74,8 @@ android {
                     apiLevel = 34
                     // Imagen "ATD": optimizada para pruebas automatizadas.
                     systemImageSource = "aosp-atd"
+                    // Esa imagen solo ejecuta código x86_64 (no traduce ARM).
+                    testedAbi = "x86_64"
                 }
             }
         }

@@ -1,8 +1,8 @@
 name: Grafo de dependencias
 
-# Envía a GitHub el árbol completo de dependencias de Gradle, también las
-# transitivas. Sin esto GitHub solo conoce las acciones de los workflows y
-# Dependabot no puede avisar de vulnerabilidades en las librerías de la app.
+# Envía a GitHub el árbol de dependencias de Gradle, también las transitivas.
+# Sin esto GitHub solo conoce las acciones de los workflows y Dependabot no
+# puede avisar de vulnerabilidades en las librerías de la app.
 on:
   push:
     branches: [master]
@@ -29,4 +29,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Solo se envía lo que se ejecuta con la app y con sus pruebas (los
+      # *RuntimeClasspath). Se dejan fuera las herramientas de compilación
+      # (plugins como AGP en "classpath", ktlint, KSP, lint): no llegan al
+      # APK, generaban alertas que no se pueden corregir desde el proyecto y
+      # Dependabot ya las actualiza cada semana.
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          dependency-graph-include-configurations: ".*RuntimeClasspath"

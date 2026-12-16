@@ -165,9 +165,9 @@ Android lint trata las advertencias como errores (`lint { warningsAsErrors }`).
 Los reportes quedan como artefactos de la ejecución. Además:
 
 - `.github/workflows/codeql.yml` analiza el código con CodeQL (seguridad).
-- `.github/workflows/dependency-submission.yml` envía a GitHub el árbol completo
-  de dependencias de Gradle, para que Dependabot avise si alguna tiene una
-  vulnerabilidad conocida.
+- `.github/workflows/dependency-submission.yml` envía a GitHub las dependencias
+  de la app y de sus pruebas (no las herramientas de compilación, que no llegan
+  al APK), para que Dependabot avise si alguna tiene una vulnerabilidad conocida.
 - `.github/dependabot.yml` propone cada semana actualizaciones de las
   dependencias de Gradle y de las acciones de GitHub. Las versiones menores y
   los parches se fusionan solos si el CI pasa
