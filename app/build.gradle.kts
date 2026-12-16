@@ -12,7 +12,8 @@ plugins {
 
 android {
     namespace = "com.carlosalbertoxw.crud_android_sqlite"
-    // Compose 1.13 (BOM 2026.11) exige compilar contra la API 37.1 o superior.
+    // Compose 1.13 o superior (BOM 2026.11 en adelante) exige compilar contra
+    // la API 37.1 o superior; se usa la 37.2.
     compileSdk {
         version =
             release(37) {
@@ -58,6 +59,11 @@ android {
     }
 
     testOptions {
+        // En las pruebas JVM no hay Android real: con esto android.util.Log
+        // (que usan los ViewModels al registrar errores) no hace nada en lugar
+        // de lanzar "Method ... not mocked".
+        unitTests.isReturnDefaultValues = true
+
         // Emulador gestionado por Gradle para las pruebas instrumentadas:
         // ./gradlew pixel6Api34DebugAndroidTest lo descarga, lo arranca, corre
         // las pruebas y lo apaga. Es lo que usa el CI.

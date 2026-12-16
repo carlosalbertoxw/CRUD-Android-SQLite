@@ -30,7 +30,11 @@ notas con persistencia local en SQLite, escrito con stack moderno.
   comodines).
 - Límite de 200 caracteres para el título y 20 000 para el contenido, con un
   contador que aparece al acercarse al máximo.
-- Si falla una escritura en la base, se muestra un aviso en lugar de cerrarse.
+- Si falla una lectura o una escritura en la base, se muestra un aviso en lugar
+  de cerrarse.
+- Las notas entran en el respaldo automático de Android solo si la copia va
+  cifrada de extremo a extremo (teléfono con bloqueo de pantalla, Android 9 o
+  superior); ver `res/xml/data_extraction_rules.xml` y `backup_rules.xml`.
 - Interfaz en español e inglés, con tema claro/oscuro y color dinámico.
 - La lista se actualiza sola cuando cambian los datos (Room devuelve `Flow`).
 - Incluye una **nota de ejemplo**, en el idioma del teléfono, que se inserta la
@@ -79,15 +83,19 @@ ejecutan en corrutinas (fuera del hilo principal) desde el `ViewModel`.
 para generarla; sin migración la app fallaría al abrirse en dispositivos que ya
 tienen datos. Ejemplo real: la versión 2 agregó `searchKey` con
 `AutoMigration(from = 1, to = 2)` y un `AutoMigrationSpec` que la rellena para
-las notas existentes; `NoteDatabaseMigrationTest` lo comprueba.
+las notas existentes, y la versión 3 agregó un índice sobre `updatedAt` (para
+ordenar la lista sin recorrer la tabla) con `AutoMigration(from = 2, to = 3)`;
+`NoteDatabaseMigrationTest` comprueba las dos.
 
 ## Requisitos y ejecución
 
-- Android Studio reciente (compatible con AGP 9.4).
+- Android Studio reciente, compatible con AGP 9 (la versión exacta de AGP y de
+  las demás dependencias está en `gradle/libs.versions.toml`).
 - JDK 21 para ejecutar Gradle. Si no está instalado, Gradle lo descarga solo
   (ver `gradle/gradle-daemon-jvm.properties`).
-- SDK de Android 37 para compilar (`compileSdk`); la app apunta a Android 17
-  (`targetSdk 37`) y funciona desde Android 7 (`minSdk 24`).
+- SDK de Android 37.2 para compilar (`compileSdk`, lo exige Compose 1.13); la
+  app apunta a Android 17 (`targetSdk 37`) y funciona desde Android 7
+  (`minSdk 24`).
 
 Abre el proyecto en Android Studio, deja que sincronice Gradle y pulsa **Run**.
 
@@ -99,7 +107,8 @@ Abre el proyecto en Android Studio, deja que sincronice Gradle y pulsa **Run**.
   acentos) usando un `FakeNoteDao` en memoria que imita las reglas de Room.
   `NoteListViewModelTest` y `NoteFormViewModelTest` prueban los ViewModels
   (búsqueda con espera al escribir, deshacer, validación, límites de longitud,
-  errores al guardar, doble guardado, borrador que sobrevive a la rotación). Se
+  errores al leer y al guardar, doble guardado, borrador que sobrevive a la
+  rotación). Se
   ejecutan con:
 
   ```
@@ -109,7 +118,8 @@ Abre el proyecto en Android Studio, deja que sincronice Gradle y pulsa **Run**.
 - **Instrumentadas (emulador/dispositivo)** en `app/src/androidTest/`:
   `NoteDaoTest` prueba el DAO contra una base Room real en memoria (inserción,
   orden, vista previa, actualización, borrado y búsqueda) y
-  `NoteDatabaseMigrationTest` prueba la migración de la versión 1 a la 2. Con un
+  `NoteDatabaseMigrationTest` prueba las migraciones de la versión 1 a la 2 y de
+  la 2 a la 3. Con un
   emulador abierto o un teléfono conectado:
 
   ```
@@ -155,8 +165,18 @@ Android lint trata las advertencias como errores (`lint { warningsAsErrors }`).
 Los reportes quedan como artefactos de la ejecución. Además:
 
 - `.github/workflows/codeql.yml` analiza el código con CodeQL (seguridad).
+- `.github/workflows/dependency-submission.yml` envía a GitHub el árbol completo
+  de dependencias de Gradle, para que Dependabot avise si alguna tiene una
+  vulnerabilidad conocida.
 - `.github/dependabot.yml` propone cada semana actualizaciones de las
-  dependencias de Gradle y de las acciones de GitHub.
+  dependencias de Gradle y de las acciones de GitHub. Las versiones menores y
+  los parches se fusionan solos si el CI pasa
+  (`.github/workflows/dependabot-automerge.yml`); las mayores se revisan a mano.
+
+En GitHub, una regla sobre `master` exige que pasen la compilación con pruebas
+unitarias, las pruebas instrumentadas y CodeQL antes de fusionar un pull
+request. Las acciones de los workflows se fijan por SHA y la descarga de Gradle
+se verifica con `distributionSha256Sum` en `gradle-wrapper.properties`.
 
 ## Licencia
 

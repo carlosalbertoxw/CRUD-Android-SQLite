@@ -17,16 +17,28 @@ class FakeNoteDao : NoteDao {
     /** Si es true, las escrituras fallan como lo haría una base dañada o llena. */
     var failWrites = false
 
-    override fun observeAll(): Flow<List<NotePreview>> = notes.map { list -> list.toPreviews() }
+    /** Si es true, las lecturas (lista, búsqueda y abrir una nota) fallan. */
+    var failReads = false
+
+    override fun observeAll(): Flow<List<NotePreview>> = notes.map { list ->
+        checkReadable()
+        list.toPreviews()
+    }
 
     override fun search(pattern: String): Flow<List<NotePreview>> {
         // El patrón llega escapado para `LIKE ... ESCAPE '\'`: se quitan las
         // barras para comparar con el texto literal.
         val query = pattern.replace(Regex("""\\(.)"""), "$1")
-        return notes.map { list -> list.filter { query in it.searchKey }.toPreviews() }
+        return notes.map { list ->
+            checkReadable()
+            list.filter { query in it.searchKey }.toPreviews()
+        }
     }
 
-    override suspend fun getById(id: Long): Note? = notes.value.firstOrNull { it.id == id }
+    override suspend fun getById(id: Long): Note? {
+        checkReadable()
+        return notes.value.firstOrNull { it.id == id }
+    }
 
     override suspend fun insert(note: Note): Long {
         checkWritable()
@@ -48,6 +60,8 @@ class FakeNoteDao : NoteDao {
     }
 
     private fun checkWritable() = check(!failWrites) { "Escritura fallida (simulada)" }
+
+    private fun checkReadable() = check(!failReads) { "Lectura fallida (simulada)" }
 
     private fun List<Note>.toPreviews() = sortedByDescending { it.updatedAt }
         .map { NotePreview(it.id, it.title, it.text.take(PREVIEW_LENGTH), it.updatedAt) }

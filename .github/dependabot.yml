@@ -1,6 +1,10 @@
 # Dependabot propone cada semana PR con las versiones nuevas de las
 # dependencias de Gradle (gradle/libs.versions.toml) y de las acciones de
 # GitHub. Las agrupa para recibir pocos PR en lugar de uno por librería.
+#
+# Los grupos solo juntan versiones menores y parches, que se fusionan solas si
+# el CI está en verde (ver workflows/dependabot-automerge.yml). Cada versión
+# mayor llega en su propio PR para revisarla a mano.
 version: 2
 updates:
   - package-ecosystem: gradle
@@ -10,10 +14,20 @@ updates:
     groups:
       androidx:
         patterns: ["androidx.*"]
+        update-types: ["minor", "patch"]
       kotlin:
         patterns: ["org.jetbrains.kotlin*", "org.jetbrains.kotlinx*", "com.google.devtools.ksp*"]
+        update-types: ["minor", "patch"]
       otras:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # CodeQL todavía no analiza Kotlin 2.5 (llega hasta la 2.4.x) y fallaría.
+      # Quitar estas dos entradas cuando CodeQL lo soporte.
+      - dependency-name: "org.jetbrains.kotlin.android"
+        versions: [">= 2.5.0"]
+      - dependency-name: "org.jetbrains.kotlin.plugin.*"
+        versions: [">= 2.5.0"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -22,3 +36,4 @@ updates:
     groups:
       acciones:
         patterns: ["*"]
+        update-types: ["minor", "patch"]

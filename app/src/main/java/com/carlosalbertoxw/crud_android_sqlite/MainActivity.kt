@@ -71,13 +71,21 @@ private fun NotesApp() {
             val listEntry = remember(backStackEntry) { navController.getBackStackEntry<NoteList>() }
             val listViewModel: NoteListViewModel =
                 viewModel(listEntry, factory = NoteListViewModel.Factory)
-            val goBack = dropUnlessResumed { navController.popBackStack() }
+            // Saca el formulario de la pila. Si ya no está (doble toque), no hace
+            // nada, así que nunca cierra también la lista. A diferencia de
+            // dropUnlessResumed, funciona aunque el aviso de "nota inexistente" o
+            // "no se pudo leer" llegue durante la animación de entrada.
+            val goBack: () -> Unit = { navController.popBackStack<NoteForm>(inclusive = true) }
 
             NoteFormScreen(
                 viewModel = formViewModel,
                 onDone = goBack,
                 onDelete = {
                     listViewModel.delete(formViewModel.noteId)
+                    goBack()
+                },
+                onLoadFailed = {
+                    listViewModel.reportFailure()
                     goBack()
                 }
             )

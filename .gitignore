@@ -5,8 +5,6 @@ build/
 *.apk
 *.aab
 captures/
-.externalNativeBuild/
-.cxx/
 
 # Configuración local (ruta del SDK, etc.)
 local.properties

@@ -1,0 +1,32 @@
+name: Grafo de dependencias
+
+# Envía a GitHub el árbol completo de dependencias de Gradle, también las
+# transitivas. Sin esto GitHub solo conoce las acciones de los workflows y
+# Dependabot no puede avisar de vulnerabilidades en las librerías de la app.
+on:
+  push:
+    branches: [master]
+  # Los PR que fusiona el merge automático (con el token de Actions) no disparan
+  # el evento push, así que el grafo también se actualiza cada semana.
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Enviar dependencias de Gradle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # necesario para enviar el grafo a GitHub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

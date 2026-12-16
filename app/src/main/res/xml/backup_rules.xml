@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mismo criterio que data_extraction_rules.xml para Android 11 o anterior. -->
+<!-- Respaldo en Android 7 y 8 (API 24 a 27). Estas versiones no pueden cifrar
+     la copia de extremo a extremo, así que la base de notas no se respalda.
+     Android 9 a 11 usan xml-v28/backup_rules.xml y Android 12 o superior,
+     data_extraction_rules.xml. -->
 <full-backup-content>
-    <include domain="database" path="." />
+    <exclude domain="database" path="." />
 </full-backup-content>

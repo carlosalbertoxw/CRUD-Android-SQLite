@@ -20,13 +20,16 @@ import com.carlosalbertoxw.crud_android_sqlite.R
  * Historial:
  * - v1: tabla `notes` (id, title, text, updatedAt).
  * - v2: columna `searchKey` para buscar sin distinguir mayúsculas ni acentos.
+ * - v3: índice sobre `updatedAt` para ordenar la lista sin recorrer la tabla.
  */
 @Database(
     entities = [Note::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
-        AutoMigration(from = 1, to = 2, spec = NoteDatabase.FillSearchKey::class)
+        AutoMigration(from = 1, to = 2, spec = NoteDatabase.FillSearchKey::class),
+        // Solo crea el índice: Room genera el SQL comparando los esquemas 2 y 3.
+        AutoMigration(from = 2, to = 3)
     ]
 )
 abstract class NoteDatabase : RoomDatabase() {

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Qué se respalda en Android 12 (API 31) o superior: solo la base de notas,
-     tanto en la copia en la nube como al pasar datos a un teléfono nuevo. -->
+<!-- Qué se respalda en Android 12 (API 31) o superior: solo la base de notas.
+     La copia en la nube solo se hace si va cifrada de extremo a extremo (el
+     teléfono tiene bloqueo de pantalla); si no, las notas no salen del
+     teléfono. Al pasar los datos a un teléfono nuevo se copian siempre. -->
 <data-extraction-rules>
-    <cloud-backup>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="database" path="." />
     </cloud-backup>
     <device-transfer>

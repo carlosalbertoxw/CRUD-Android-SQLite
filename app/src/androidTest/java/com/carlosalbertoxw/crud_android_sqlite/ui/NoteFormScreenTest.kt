@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 
 /**
  * Pruebas de UI (Compose) de la pantalla de formulario: validación de campos
- * vacíos y guardado correcto.
+ * vacíos, guardado correcto y confirmación al salir con cambios sin guardar.
  */
 @RunWith(AndroidJUnit4::class)
 class NoteFormScreenTest {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Respaldo en Android 9 a 11 (API 28 a 30): la base de notas solo se incluye
+     si la copia va cifrada de extremo a extremo (teléfono con bloqueo de
+     pantalla), igual que en data_extraction_rules.xml para Android 12+. -->
+<full-backup-content>
+    <include domain="database" path="." requireFlags="clientSideEncryption" />
+</full-backup-content>

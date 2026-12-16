@@ -1,5 +1,6 @@
 package com.carlosalbertoxw.crud_android_sqlite.ui
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -32,6 +33,9 @@ sealed interface FormEvent {
 
     /** La nota a editar ya no existe (p. ej. se borró): volver a la lista. */
     data object NotFound : FormEvent
+
+    /** La base de datos no pudo leer la nota: volver a la lista y avisar allí. */
+    data object LoadFailed : FormEvent
 
     /** Falta el título o el contenido. */
     data object ValidationError : FormEvent
@@ -81,7 +85,17 @@ class NoteFormViewModel(
     }
 
     private suspend fun load() {
-        val note = repository.getById(noteId)
+        val note =
+            try {
+                repository.getById(noteId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Base dañada o ilegible: sin esto la excepción cerraría la app.
+                Log.w(TAG, "No se pudo leer la nota $noteId", e)
+                _events.send(FormEvent.LoadFailed)
+                return
+            }
         if (note == null) {
             _events.send(FormEvent.NotFound)
             return
@@ -119,6 +133,8 @@ class NoteFormViewModel(
                 throw e
             } catch (e: Exception) {
                 // Disco lleno, base dañada...: se avisa y se puede reintentar.
+                // El log no incluye el contenido de la nota.
+                Log.w(TAG, "No se pudo guardar la nota $noteId", e)
                 isSaving = false
                 _events.send(FormEvent.SaveFailed)
             }
@@ -126,6 +142,7 @@ class NoteFormViewModel(
     }
 
     companion object {
+        private const val TAG = "NoteFormViewModel"
         private const val KEY_TITLE = "title"
         private const val KEY_TEXT = "text"
         private const val KEY_ORIGINAL_TITLE = "originalTitle"

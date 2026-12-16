@@ -16,7 +16,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Pruebas JVM de [NoteListViewModel]: búsqueda, borrado y deshacer. */
+/** Pruebas JVM de [NoteListViewModel]: búsqueda, borrado, deshacer y errores. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NoteListViewModelTest {
     @get:Rule
@@ -90,5 +90,34 @@ class NoteListViewModelTest {
 
         assertEquals(ListEvent.Failed, viewModel.events.first())
         assertEquals("Fija", repository.getById(id)?.title)
+    }
+
+    @Test
+    fun `si falla la lectura avisa, conserva la lista y reintenta al buscar`() = runTest {
+        repository.save(Note(title = "Compras", text = "leche"))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.notes.collect {}
+        }
+        assertEquals(1, viewModel.notes.value.size)
+
+        // Un cambio en la base hace que Room vuelva a leer, y esta vez falla.
+        dao.failReads = true
+        repository.save(Note(title = "Trabajo", text = "reunión"))
+
+        assertEquals(ListEvent.Failed, viewModel.events.first())
+        assertEquals("se conserva la última lista", 1, viewModel.notes.value.size)
+
+        // Cuando la base vuelve a responder, buscar consulta de nuevo.
+        dao.failReads = false
+        viewModel.onSearchChange("trabajo")
+        advanceTimeBy(SEARCH_DEBOUNCE_MS + 1)
+        assertEquals(listOf("Trabajo"), viewModel.notes.value.map { it.title })
+    }
+
+    @Test
+    fun `reportFailure muestra el aviso de error en la lista`() = runTest {
+        viewModel.reportFailure()
+
+        assertEquals(ListEvent.Failed, viewModel.events.first())
     }
 }

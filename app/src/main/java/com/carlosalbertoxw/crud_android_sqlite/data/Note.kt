@@ -2,6 +2,7 @@ package com.carlosalbertoxw.crud_android_sqlite.data
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.text.Normalizer
 import java.util.Locale
@@ -23,8 +24,12 @@ const val PREVIEW_LENGTH = 200
  * Una nota. Cada instancia de esta clase se corresponde con una fila de la
  * tabla "notes". Room usa las anotaciones para crear la tabla y mapear
  * columnas <-> propiedades automáticamente.
+ *
+ * El índice sobre `updatedAt` permite que SQLite devuelva la lista ya ordenada
+ * ("más reciente primero") recorriendo el índice, sin ordenar toda la tabla en
+ * cada cambio.
  */
-@Entity(tableName = "notes")
+@Entity(tableName = "notes", indices = [Index(value = ["updatedAt"])])
 data class Note(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,

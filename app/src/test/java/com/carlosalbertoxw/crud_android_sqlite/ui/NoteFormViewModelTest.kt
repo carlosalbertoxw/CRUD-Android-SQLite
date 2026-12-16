@@ -15,7 +15,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Pruebas JVM de [NoteFormViewModel]: carga, validación, guardado y borrador. */
+/** Pruebas JVM de [NoteFormViewModel]: carga, validación, guardado, errores y borrador. */
 class NoteFormViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -127,6 +127,17 @@ class NoteFormViewModelTest {
         val vm = viewModel(noteId = 42L)
 
         assertEquals(FormEvent.NotFound, vm.events.first())
+    }
+
+    @Test
+    fun `si falla la lectura de la nota emite LoadFailed en vez de cerrarse`() = runTest {
+        val id = repository.save(Note(title = "Hola", text = "Mundo"))
+        dao.failReads = true
+
+        val vm = viewModel(id)
+
+        assertEquals(FormEvent.LoadFailed, vm.events.first())
+        assertEquals("el borrador sigue vacío", "", vm.title.value)
     }
 
     @Test

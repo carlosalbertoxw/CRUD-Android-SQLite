@@ -50,10 +50,17 @@ import kotlinx.coroutines.launch
  * @param onDone se llama al terminar (guardado, cancelado o nota inexistente).
  * @param onDelete se llama al pulsar "Eliminar"; el borrado (y su "Deshacer")
  * lo gestiona la lista.
+ * @param onLoadFailed se llama si la nota no se pudo leer de la base; el aviso
+ * lo muestra la lista, porque el formulario se cierra.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteFormScreen(viewModel: NoteFormViewModel, onDone: () -> Unit, onDelete: () -> Unit = {}) {
+fun NoteFormScreen(
+    viewModel: NoteFormViewModel,
+    onDone: () -> Unit,
+    onDelete: () -> Unit = {},
+    onLoadFailed: () -> Unit = onDone
+) {
     val title by viewModel.title.collectAsStateWithLifecycle()
     val text by viewModel.text.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle()
@@ -64,11 +71,14 @@ fun NoteFormScreen(viewModel: NoteFormViewModel, onDone: () -> Unit, onDelete: (
     val saveFailedMessage = stringResource(R.string.save_failed)
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     val currentOnDone by rememberUpdatedState(onDone)
+    val currentOnLoadFailed by rememberUpdatedState(onLoadFailed)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 FormEvent.Saved, FormEvent.NotFound -> currentOnDone()
+
+                FormEvent.LoadFailed -> currentOnLoadFailed()
 
                 FormEvent.ValidationError ->
                     scope.launch { snackbarHostState.showSnackbar(emptyMessage) }
