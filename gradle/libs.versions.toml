@@ -15,6 +15,14 @@ androidxJunit = "1.3.0"
 androidxTestCore = "1.7.0"
 ktlintGradle = "15.0.1"
 ktlint = "1.8.0"
+# Transitivas de las herramientas de compilación (ver [bundles]).
+bouncycastle = "1.87"
+commonsLang3 = "3.22.0"
+guava = "33.8.0-jre"
+httpclient = "4.5.14"
+jdom2 = "2.0.6.1"
+jose4j = "0.9.7"
+logback = "1.5.38"
 
 [libraries]
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
@@ -40,6 +48,36 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 androidx-test-core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+
+# Herramientas de compilación (no llegan al APK)
+bouncycastle-bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcutil = { group = "org.bouncycastle", name = "bcutil-jdk18on", version.ref = "bouncycastle" }
+commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commonsLang3" }
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
+httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "httpclient" }
+jdom2 = { group = "org.jdom", name = "jdom2", version.ref = "jdom2" }
+jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }
+logback-classic = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
+logback-core = { group = "ch.qos.logback", name = "logback-core", version.ref = "logback" }
+
+[bundles]
+# AGP, lint, KSP y ktlint arrastran versiones de estas librerías con
+# vulnerabilidades conocidas. Los build.gradle.kts fuerzan estas en su lugar y,
+# al estar en el catálogo, Dependabot puede actualizarlas. Una entrada se puede
+# quitar cuando las herramientas ya traigan una versión corregida.
+herramientas-seguras = [
+    "bouncycastle-bcpkix",
+    "bouncycastle-bcprov",
+    "bouncycastle-bcutil",
+    "commons-lang3",
+    "guava",
+    "httpclient",
+    "jdom2",
+    "jose4j",
+    "logback-classic",
+    "logback-core",
+]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

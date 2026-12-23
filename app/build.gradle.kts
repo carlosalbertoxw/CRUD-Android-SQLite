@@ -100,6 +100,14 @@ ktlint {
     version = libs.versions.ktlint
 }
 
+// Lint, KSP y ktlint se resuelven en configuraciones de este módulo: también
+// usan las versiones corregidas (ver [bundles] en gradle/libs.versions.toml).
+configurations.configureEach {
+    libs.bundles.herramientas.seguras
+        .get()
+        .forEach { resolutionStrategy.force("${it.module}:${it.version}") }
+}
+
 dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
